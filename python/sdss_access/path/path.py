@@ -944,32 +944,17 @@ class BasePath(object):
         full : str
             The sas url to the file.
         """
-
-        # determine the remote domain location
-        remote_base = self.remote_base
-        full = self.full(filetype, skip_tag_check=True, **kwargs)
-        # if not on the SAS, assume it is an SVN product path
-        if not full.startswith(os.getenv("SAS_BASE_DIR")):
-            remote_base = self.get_remote_base(svn=True)
-            sasdir = ''
-
-        # get the location and set the url
-        location = self.location(filetype, skip_tag_check=True, base_dir=base_dir, **kwargs)
-        if not location:
-            raise AccessError('Cannot construct url.  A path.location could not extracted. ')
-
-        # create the url path
-        url = join(remote_base, sasdir, location) if remote_base and location else None
-        if not is_posix:
-            url = url.replace(sep, '/')
-
-        # handle edge case when a full path is passed in as path.url('', full=full)
-        # sanity check on svn tags
-        if 'svn.sdss.org' in url:
-            tag_match = re.search(r'tags/(v?[0-9._]+)', url)
-            if not tag_match:
-                url = re.sub(r'(/v?[0-9._]+/)', r'/tags\1', url, count=1)
-        return url
+        if base_dir is None:
+            base_dir = getattr(self, 'SAS_BASE_DIR', 'https://data.sdss.org/sas')
+    
+        # Construct the URL by joining the base directory, sasdir, and filetype
+        if base_dir.endswith('/'):
+            base_dir = base_dir.rstrip('/')
+    
+        url_parts = [base_dir, sasdir, filetype]
+        full_url = '/'.join(url_parts)
+    
+        return full_url
 
 
 def _expandvars(template):
