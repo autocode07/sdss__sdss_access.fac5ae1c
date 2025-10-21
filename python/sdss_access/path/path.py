@@ -1192,7 +1192,7 @@ class Path(BasePath):
         return ''
 
     def apginst(self, filetype, **kwargs):
-        ''' Returns APOGEE "instrument" from "telescope".
+        """ Returns APOGEE "instrument" from "telescope".
 
         Parameters
         ----------
@@ -1206,15 +1206,15 @@ class Path(BasePath):
         instrument : str
             The APOGEE instrument (apogee-n, apogee-s).
 
-        '''
-
-        telescope = kwargs.get('telescope', None)
-        if telescope is not None:
-            instrument = {'apo25m': 'apogee-n', 'apo1m': 'apogee-n', 'lco25m': 'apogee-s'}
-            if telescope not in instrument:
-                raise ValueError(f'{telescope} not in allowed list of prefixes')
-            return instrument[telescope]
-        return ''
+        """
+        telescope = kwargs.get('telescope', '')
+    
+        if telescope.startswith('apo'):
+            return 'apogee-n'
+        elif telescope.startswith('lco'):
+            return 'apogee-s'
+        else:
+            raise ValueError(f"Unknown telescope: {telescope}")
 
 
 class AccessError(Exception):
